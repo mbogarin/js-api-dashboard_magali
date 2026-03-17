@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>API Dashboard Project</title>
+		<link rel="stylesheet" href="styles.css" />
+	</head>
+	<body>
+		<h1 class="main-title">JavaScript API Dashboard</h1>
+		<div class="grid-container">
+			<!-- DOG -->
+			<section class="grid-item" id="dog-api">
+				<h2>🐶 Dog Image</h2>
+				<button onclick="getDogImage()">Get Dog</button>
+				<div class="output" id="dog-output"></div>
+			</section>
+
+			<!-- CAT -->
+			<section class="grid-item" id="cat-api">
+				<h2>🐱 Cat Image</h2>
+				<button onclick="getCatImage()">Get Cat</button>
+				<div class="output" id="cat-output"></div>
+			</section>
+
+			<!-- WEATHER -->
+			<section class="grid-item" id="weather-api">
+				<h2>☀️ Weather Info</h2>
+				<input
+					type="text"
+					id="city-input"
+					placeholder="Enter city name"
+					value=""
+				/>
+				<button onclick="getWeather()">Get Weather</button>
+				<div class="output" id="weather-output"></div>
+			</section>
+
+			<!-- CURRENCY -->
+			<section class="grid-item" id="currency-api">
+				<h2>💱 Currency Rates</h2>
+
+				<!-- base currency select -->
+				<div class="currency-select-container">
+					<label for="amount-input">Amount:</label>
+					<input
+						type="number"
+						id="amount-input"
+						placeholder="Amount"
+						value="1"
+						min="0"
+						step="any"
+					/>
+					<select id="base-currency-select" class="currency-select">
+						<option value="" disabled>Loading...</option>
+					</select>
+				</div>
+
+				<!-- Target Currency Select -->
+				<div class="currency-select-container">
+					<label for="target-currency-select">Target currency:</label>
+					<select id="target-currency-select" class="currency-select">
+						<option value="" disabled>Loading...</option>
+					</select>
+				</div>
+				<button onclick="getExchangeRates()">Get Rates</button>
+				<div class="output" id="currency-output"></div>
+			</section>
+
+			<!-- MOVIES -->
+			<section class="grid-item" id="movies-api">
+				<h2>🎬 Trending Movies</h2>
+				<button onclick="getMovies()">Get Movies</button>
+				<div class="output" id="movies-output"></div>
+			</section>
+
+			<!-- GITHUB -->
+			<section class="grid-item" id="github-api">
+				<h2>🧑‍💻 GitHub User</h2>
+				<input
+					type="text"
+					id="github-username"
+					placeholder="GitHub username"
+					value=""
+				/>
+				<button onclick="getGitHubUser()">Get User</button>
+				<div class="output" id="github-output"></div>
+			</section>
+
+			<!-- JOKE -->
+			<section class="grid-item" id="joke-api">
+				<h2>🤣 Random Joke</h2>
+				<button onclick="getJoke()">Get Joke</button>
+				<div class="output" id="joke-output"></div>
+			</section>
+
+			<!-- TRIVIA API -->
+			<section class="grid-item" id="trivia-api">
+				<h2>📚 Trivia API</h2>
+				<label for="trivia-category-select"></label>
+				<select
+					id="trivia-category-select"
+					class="trivia-select"
+				></select>
+				<select id="difficulty-level" class="trivia-select">
+					<option value="easy">Easy</option>
+					<option value="medium">Medium</option>
+					<option value="hard">Hard</option>
+				</select>
+				<button onclick="getTrivia()">Get Trivia Question</button>
+				<div class="output" id="trivia-output"></div>
+			</section>
+		</div>
+
+		<script src="main.js"></script>
+	</body>
+</html>
