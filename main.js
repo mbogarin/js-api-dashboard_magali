@@ -130,15 +130,14 @@ async function getWeather() {
 // [4. CURRENCY API]
 const exchangeApiKey = "0a7799a3c1e21114954f5af7"; // API key for the ExchangeRate API, which is required to authenticate requests to the API and access currency exchange rate data.
 
-// ! Selecting the base and target currency select elements, as well as the amount input element, from the HTML. These elements will be used to allow the user to select the currencies they want to convert between and enter the amount they want to convert. The selected values from these elements will be used in the currency conversion calculation when fetching exchange rates from the API.kt
-
+// Selecting the base and target currency select elements, as well as the amount input element, from the HTML. These elements will be used to allow the user to select the currencies they want to convert between and enter the amount they want to convert. The selected values from these elements will be used in the currency conversion calculation when fetching exchange rates from the API.
 const baseCurrencySelect = document.getElementById("base-currency-select"); // Selects the base currency select element from the HTML, which will be populated with currency options fetched from the ExchangeRate API.
 
 const targetCurrencySelect = document.getElementById("target-currency-select"); // Selects the target currency select element from the HTML, which will also be populated with currency options fetched from the ExchangeRate API.
 
 const amountInput = document.getElementById("amount-input"); // Selects the amount input element from the HTML, which allows the user to enter the amount of currency they want to convert. This value will be used in the currency conversion calculation when fetching exchange rates from the API.
 
-// = The populateCurrencySelector function - responsible for fetching the list of supported currency codes from the ExchangeRate API and populating the base and target currency select elements in the HTML. It also sets default values for both selects (USD for base and EUR for target) after successfully loading the options.
+// The populateCurrencySelector function - responsible for fetching the list of supported currency codes from the ExchangeRate API and populating the base and target currency select elements in the HTML. It also sets default values for both selects (USD for base and EUR for target) after successfully loading the options.
 async function populateCurrencySelector() {
 	if (!baseCurrencySelect || !targetCurrencySelect) return;
 	// Set initial loading state for the select elements.
@@ -325,7 +324,7 @@ async function getJoke() {
 			<p><em>${data.delivery}</em></p>
 		`;
 	} else {
-		jokeOutput.innerHTML = `<p>Sorry, couldn't fetch a joke at the moment. Try again later.</p>`;
+		jokeOutput.innerHTML = `<p style="color: #d00000; font-size: 0.9rem;"><em>Sorry, couldn't fetch a joke at the moment. Try again later.</em></p>`;
 	}
 }
 
@@ -365,7 +364,16 @@ async function populateTriviaSelector() {
 
 window.addEventListener("DOMContentLoaded", populateTriviaSelector); // When the DOM content is fully loaded, the populateTriviaSelector function is called to load the trivia categories into the select element.
 
+let triviaCooldown = false;
+
 async function getTrivia() {
+	if (triviaCooldown) return;
+	triviaCooldown = true;
+
+	setTimeout(() => {
+		triviaCooldown = false;
+	}, 2000); // 2 second cooldown
+
 	expandCard("trivia-api");
 	const categoryId = triviaCategorySelect.value; // Get the selected category ID from the trivia category select element.
 	if (!categoryId) {
@@ -373,50 +381,66 @@ async function getTrivia() {
 		return;
 	}
 
-	const response = await fetch(
-		`https://opentdb.com/api.php?amount=1&category=${categoryId}&difficulty=${difficultyLevel}&type=multiple`,
-	);
-	const data = await response.json();
-	console.log("data", data); // << logs the data to the console for debugging purposes.
+	try {
+		const response = await fetch(
+			`https://opentdb.com/api.php?amount=1&category=${categoryId}&difficulty=${difficultyLevel}&type=multiple`,
+		);
 
-	const Answers = [
-		...data.results[0].incorrect_answers,
-		data.results[0].correct_answer,
-	].sort(() => Math.random() - 0.5); // Combine the correct answer with the incorrect answers into a single array and shuffle it randomly to display the answers in a random order.
+		if (!response.ok) {
+			if (response.status === 429) {
+				triviaOutput.innerHTML = `<p style="color: #d00000; font-size: 0.9rem;"><em>Too many requests! Please wait a few seconds and try again.</em></p>`;
+				return;
+			}
+			throw new Error("Network response was not ok");
+		} // display message if too many requests were made.
 
-	triviaOutput.innerHTML = `
+		const data = await response.json();
+		console.log("data", data); // << logs the data to the console for debugging purposes.
+
+		// Check if we acutally got a question.
+		if (!data.results || data.results.length === 0) {
+			triviaOutput.innerHTML = `<p style="color: #d00000; font-size: 0.9rem;"><em>No trivia questions available at this time. Please try again.</em></p>`;
+			return; // exit early, no auto-refresh.
+		}
+
+		const questionData = data.results[0];
+		const Answers = [
+			...data.results[0].incorrect_answers,
+			data.results[0].correct_answer,
+		].sort(() => Math.random() - 0.5); // Combine the correct answer with the incorrect answers into a single array and shuffle it randomly to display the answers in a random order.
+
+		triviaOutput.innerHTML = `
 		<p style="line-height: 1.3;"><strong>${data.results[0].question}</strong></p>
 		</br>
 		${Answers.map((answer) => `<button class="trivia-answer">${answer}</button>`).join("")}
 		<div id="trivia-feedback" class="trivia-feedback" aria-live="polite"></div>
 	`;
 
-	// Add click event listeners to all answer buttons to check if the selected answer is correct and provide feedback to the user.
-	const answerButtons = triviaOutput.querySelectorAll(".trivia-answer");
-	const feedback = triviaOutput.querySelector("#trivia-feedback");
+		// Add click event listeners to all answer buttons to check if the selected answer is correct and provide feedback to the user.
+		const answerButtons = triviaOutput.querySelectorAll(".trivia-answer");
+		const feedback = triviaOutput.querySelector("#trivia-feedback");
 
-	answerButtons.forEach((button) => {
-		button.addEventListener("click", () => {
-			answerButtons.forEach((b) =>
-				b.classList.remove("correct", "incorrect"),
-			);
+		answerButtons.forEach((button) => {
+			button.addEventListener("click", () => {
+				answerButtons.forEach((b) =>
+					b.classList.remove("correct", "incorrect"),
+				);
+				feedback.classList.remove("correct", "incorrect");
 
-			feedback.classList.remove("correct", "incorrect");
-
-			if (button.textContent === data.results[0].correct_answer) {
-				button.classList.add("correct");
-				feedback.textContent = "Correct! 🎉";
-				feedback.classList.add("correct");
-			} else {
-				button.classList.add("incorrect");
-				feedback.innerHTML = `Incorrect ❌
+				if (button.textContent === questionData.correct_answer) {
+					button.classList.add("correct");
+					feedback.textContent = "Correct! 🎉";
+					feedback.classList.add("correct");
+				} else {
+					button.classList.add("incorrect");
+					feedback.innerHTML = `Incorrect ❌
 				</br> <em><span style="color: #1c7831; font-weight: 400;">(correct answer: <span style="font-weight: 600;">${data.results[0].correct_answer})</span></span></em>`;
-				feedback.classList.add("incorrect");
-			}
-
-			setTimeout(() => {
-				getTrivia();
-			}, 2000);
+					feedback.classList.add("incorrect");
+				}
+			});
 		});
-	});
+	} catch (error) {
+		console.error(error);
+		triviaOutput.innerHTML = `<p style="color: #d00000; font-size: 0.9rem;"><em> Could not fetch trivia question. Please try again.</em></p>`;
+	} // do NOT auto-refresh if fetch fails.
 }
