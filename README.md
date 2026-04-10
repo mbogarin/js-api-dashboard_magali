@@ -1,4 +1,4 @@
-# js-api-dashboard_magali
+# js-api-dashboard
 
 # 🌐 JavaScript API Dashboard
 
